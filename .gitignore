@@ -28,3 +28,11 @@ dist-ssr
 .env.*
 !.env.example
 
+
+# Next.js (web-next)
+.next
+next-env.d.ts
+*.tsbuildinfo
+
+# Capturi generate de testul e2e
+e2e/screenshots

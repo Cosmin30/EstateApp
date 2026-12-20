@@ -1,0 +1,7 @@
+{
+  "name": "estatehub-e2e",
+  "private": true,
+  "description": "Test automat cap-coadă al fluxurilor EstateHub (Playwright)",
+  "scripts": { "test": "node flows.e2e.js" },
+  "devDependencies": { "playwright": "^1.63.0" }
+}
