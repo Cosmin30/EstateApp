@@ -36,6 +36,13 @@ export const STREETS = [
 
 const U = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=80`;
 
+/** Fotografii locale servite de frontend (frontend/public/images) — folosite ca imagine principală. */
+export const LOCAL_COVERS = {
+  house: ['/images/property-1.webp', '/images/property-2.webp', '/images/property-4.webp', '/images/property-5.webp', '/images/hero-house.webp'],
+  apartment: ['/images/property-3.webp', '/images/property-6.webp'],
+};
+
+/** Fotografii suplimentare pentru galerie. */
 export const IMAGE_SETS = {
   apartment: [
     '1502672260266-1c1ef2d93688', '1560448204-e02f11c3d0e2', '1493809842364-78817add7ffb',

@@ -37,3 +37,46 @@
     color: var(--color-heading);
   }
 }
+
+/* Componente comune pentru paginile platformei publice (Teodor) */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 text-heading sm:px-6 lg:px-8;
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface text-heading;
+  }
+  .input {
+    @apply w-full rounded-control border border-line bg-surface px-3 py-2 text-sm text-heading placeholder:text-slate-400
+      focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-60;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-danger focus:ring-danger/15;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-heading;
+  }
+  .field-error {
+    @apply mt-1 text-xs font-medium text-danger;
+  }
+}
+
+/* Leaflet: marcaje cu preț */
+.price-pin {
+  background: #204660;
+  color: #fff;
+  font: 600 12px/1 Inter, system-ui, sans-serif;
+  padding: 6px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(12 32 49 / 0.25);
+  transform: translate(-50%, -50%);
+  display: inline-block;
+}
+.price-pin.is-active {
+  background: #0c2031;
+  outline: 2px solid #fff;
+}
+.leaflet-container {
+  font-family: inherit;
+}

@@ -16,7 +16,7 @@ import { Notification } from '../models/Notification.js';
 import { Property } from '../models/Property.js';
 import { SavedSearch } from '../models/SavedSearch.js';
 import { User } from '../models/User.js';
-import { AREAS, FEATURES, IMAGE_SETS, STREETS, TITLES, createRandom } from './data.js';
+import { AREAS, FEATURES, IMAGE_SETS, LOCAL_COVERS, STREETS, TITLES, createRandom } from './data.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const DEMO_PASSWORD = 'Parola123';
@@ -35,7 +35,10 @@ export function buildProperties(agents, count = 48, seed = 22) {
     const factor = kind === 'house' ? 0.85 : 1;
     const salePrice = Math.round((sqm * area.sqm * factor * (0.85 + rnd.next() * 0.35)) / 500) * 500;
     const price = transactionType === 'rent' ? Math.round((sqm * (area.sqm / 220)) / 10) * 10 : salePrice;
-    const images = rnd.sample(kind === 'house' ? IMAGE_SETS.house : IMAGE_SETS.apartment, rnd.int(4, 6));
+    const covers = kind === 'house' ? LOCAL_COVERS.house : LOCAL_COVERS.apartment;
+    const gallery = rnd.sample(kind === 'house' ? IMAGE_SETS.house : IMAGE_SETS.apartment, rnd.int(4, 6));
+    // Imaginea principală alternează între fotografiile locale și cele online, pentru varietate.
+    const images = i % 2 === 0 ? [covers[(i / 2) % covers.length], ...gallery.slice(1)] : gallery;
     // Istoric de preț: unele anunțuri au avut scăderi (provocarea „istoric preț”).
     // Datele sunt generate înapoi în timp, pornind de la ultima modificare (în trecut).
     const history = [];

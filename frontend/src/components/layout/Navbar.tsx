@@ -1,36 +1,41 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { Bookmark, GitCompareArrows, Heart } from 'lucide-react'
+import { useCompare } from '../../context/CompareContext'
+import { useFavorites } from '../../context/FavoritesContext'
 import { useAuth } from '../../hooks/useAuth'
 import { Logo } from '../ui/Logo'
+import { NotificationBell } from './NotificationBell'
 
 interface NavItem {
   label: string
   to: string
-  section: string | null
 }
 
 const navItems: NavItem[] = [
-  { label: 'Acasă', to: '/', section: null },
-  { label: 'Proprietăți', to: '/#proprietati', section: 'proprietati' },
-  {
-    label: 'Cum funcționează',
-    to: '/#cum-functioneaza',
-    section: 'cum-functioneaza',
-  },
-  { label: 'Contact', to: '/#contact', section: 'contact' },
+  { label: 'Acasă', to: '/' },
+  { label: 'Proprietăți', to: '/properties' },
+  { label: 'Calculator credit', to: '/mortgage-calculator' },
+  { label: 'Despre noi', to: '/about' },
+  { label: 'Contact', to: '/contact' },
 ]
+
+const iconLinkClass =
+  'relative inline-flex h-10 w-10 items-center justify-center rounded-control text-heading transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+
+const badgeClass =
+  'absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-white'
 
 export function Navbar() {
   const { user, logout } = useAuth()
+  const { ids: favoriteIds } = useFavorites()
+  const { items: compareItems } = useCompare()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
-  function isActive(section: string | null) {
-    if (section === null) {
-      return location.pathname === '/' && location.hash === ''
-    }
-
-    return location.pathname === '/' && location.hash === `#${section}`
+  function isActive(to: string) {
+    if (to === '/') return location.pathname === '/'
+    return location.pathname === to || location.pathname.startsWith(`${to}/`)
   }
 
   function closeMenu() {
@@ -47,7 +52,7 @@ export function Navbar() {
           className="hidden items-center gap-1 lg:flex"
         >
           {navItems.map((item) => {
-            const active = isActive(item.section)
+            const active = isActive(item.to)
             return (
               <Link
                 key={item.to}
@@ -65,9 +70,23 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
+          {compareItems.length > 0 && (
+            <Link to="/compare" className={iconLinkClass} aria-label={`Comparare (${compareItems.length})`} title="Comparare">
+              <GitCompareArrows className="h-5 w-5" aria-hidden="true" />
+              <span className={badgeClass}>{compareItems.length}</span>
+            </Link>
+          )}
+          <Link to="/favorites" className={iconLinkClass} aria-label={`Favorite (${favoriteIds.size})`} title="Favorite">
+            <Heart className="h-5 w-5" aria-hidden="true" />
+            {favoriteIds.size > 0 && <span className={badgeClass}>{favoriteIds.size}</span>}
+          </Link>
           {user ? (
             <>
+              <Link to="/saved-searches" className={iconLinkClass} aria-label="Căutări salvate" title="Căutări salvate">
+                <Bookmark className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <NotificationBell />
               <div
                 className="flex items-center gap-2 rounded-full border border-line bg-background py-1 pl-1 pr-3"
                 title={user.email}
@@ -155,7 +174,7 @@ export function Navbar() {
             className="flex flex-col gap-1"
           >
             {navItems.map((item) => {
-              const active = isActive(item.section)
+              const active = isActive(item.to)
               return (
                 <Link
                   key={item.to}
@@ -172,6 +191,23 @@ export function Navbar() {
                 </Link>
               )
             })}
+            {[
+              { label: `Favorite (${favoriteIds.size})`, to: '/favorites' },
+              { label: `Comparare (${compareItems.length})`, to: '/compare' },
+              ...(user ? [{ label: 'Căutări salvate', to: '/saved-searches' }] : []),
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={closeMenu}
+                aria-current={isActive(item.to) ? 'page' : undefined}
+                className={`rounded-control px-3.5 py-2.5 text-sm font-medium transition ${
+                  isActive(item.to) ? 'bg-accent/70 text-primary' : 'text-muted hover:bg-background hover:text-heading'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="mt-4 border-t border-line pt-4">
