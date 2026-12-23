@@ -3,6 +3,7 @@
  * Filtrele sunt păstrate în URL (pot fi partajate, salvate și refolosite).
  */
 import { useMemo, useState } from 'react'
+import type { Bounds } from '../components/map/PropertyMap'
 import { useSearchParams } from 'react-router-dom'
 import { BookmarkPlus, LayoutGrid, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react'
 import { fetchFacets, fetchProperties } from '../api/properties'
@@ -31,14 +32,17 @@ export function PropertiesPage() {
   const [showFilters, setShowFilters] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
   const [hovered, setHovered] = useState<string | null>(null)
+  const [visibleBounds, setVisibleBounds] = useState<Bounds | null>(null)
+  const [searchBounds, setSearchBounds] = useState<Bounds | null>(null)
 
   useDocumentTitle(filters.transactionType === 'rent' ? 'Proprietăți de închiriat' : filters.transactionType === 'sale' ? 'Proprietăți de vânzare' : 'Anunțuri')
 
   const facets = useAsync((s) => fetchFacets(s), [])
   const key = searchParams.toString()
-  const result = useAsync((s) => fetchProperties({ ...filters, page, limit: PAGE_SIZE }, s), [key])
+  const result = useAsync((s) => fetchProperties({ ...filters, ...(view === 'map' ? searchBounds : null), page, limit: PAGE_SIZE }, s), [key, searchBounds, view])
 
   const update = (next: PropertyFilters, nextPage = 1) => {
+    if (nextPage === 1) setSearchBounds(null)
     const sp = filtersToSearchParams(next, nextPage)
     if (view === 'map') sp.set('view', 'map')
     setSearchParams(sp)
@@ -159,7 +163,7 @@ export function PropertiesPage() {
         <section aria-label="Rezultate" aria-busy={result.loading}>
           {result.error ? (
             <ErrorState message={result.error} onRetry={result.reload} />
-          ) : !result.loading && items.length === 0 ? (
+          ) : !result.loading && items.length === 0 && view !== 'map' ? (
             <EmptyState
               title="Nicio proprietate găsită"
               description="Încercați să lărgiți intervalele de preț sau suprafață ori să eliminați unele filtre."
@@ -171,8 +175,22 @@ export function PropertiesPage() {
             />
           ) : view === 'map' ? (
             <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-              <LazyMap properties={items} activeId={hovered} className="h-[640px] xl:sticky xl:top-24" />
+              <div className="space-y-2 xl:sticky xl:top-24 xl:self-start">
+                <div className="flex flex-wrap gap-2">
+                  <ActionButton variant="secondary" disabled={!visibleBounds || visibleBounds.west < -180 || visibleBounds.east > 180 || visibleBounds.south < -90 || visibleBounds.north > 90} onClick={() => {
+                    if (visibleBounds) {
+                      setSearchBounds(visibleBounds)
+                      const sp = new URLSearchParams(searchParams)
+                      sp.delete('page')
+                      setSearchParams(sp)
+                    }
+                  }}>Caută în zona vizibilă</ActionButton>
+                  {searchBounds && <ActionButton variant="ghost" onClick={() => setSearchBounds(null)}>Elimină zona</ActionButton>}
+                </div>
+                <LazyMap properties={items} activeId={hovered} onBoundsChange={setVisibleBounds} fitToProperties={!searchBounds} className="h-[600px]" />
+              </div>
               <div className="space-y-4">
+                {!result.loading && items.length === 0 && <p className="card p-5">Nu există anunțuri în această zonă.</p>}
                 {items.map((p) => (
                   <PropertyCard key={p._id} property={p} highlighted={hovered === p._id} onHover={setHovered} />
                 ))}

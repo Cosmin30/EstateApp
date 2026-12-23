@@ -12,6 +12,7 @@ import { Gallery } from '../components/property/Gallery'
 import { FavoriteButton } from '../components/property/FavoriteButton'
 import { CompareToggle } from '../components/property/CompareToggle'
 import { ContactAgentForm } from '../components/property/ContactAgentForm'
+import { RequestViewing } from '../components/property/RequestViewing'
 import { PriceHistoryChart } from '../components/property/PriceHistoryChart'
 import { PropertyCard } from '../components/property/PropertyCard'
 import { LazyMap } from '../components/map/LazyMap'
@@ -198,6 +199,7 @@ export function PropertyDetailsPage() {
             <h2 className="mb-3 font-semibold">Contactează agentul</h2>
             <ContactAgentForm propertyId={p._id} propertyTitle={p.title} />
           </div>
+          <RequestViewing key={p._id} propertyId={p._id} />
         </aside>
       </div>
 

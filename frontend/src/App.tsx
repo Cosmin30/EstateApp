@@ -1,6 +1,13 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { RequireAuth } from './components/layout/RequireAuth'
+import { RequireAgent } from './components/layout/RequireAgent'
+import { AgentDashboardPage } from './pages/AgentDashboardPage'
+import { AgentPropertyPage } from './pages/AgentPropertyPage'
+import { AgentInboxPage } from './pages/AgentInboxPage'
+import { CalendarPage } from './pages/CalendarPage'
+import { MarketInsightsPage } from './pages/MarketInsightsPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { AboutPage } from './pages/AboutPage'
 import { ComparePage } from './pages/ComparePage'
 import { ContactPage } from './pages/ContactPage'
@@ -21,6 +28,15 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/agent/dashboard" element={<RequireAgent><AgentDashboardPage /></RequireAgent>} />
+        <Route path="/agent/properties" element={<RequireAgent><AgentDashboardPage /></RequireAgent>} />
+        <Route path="/agent/properties/new" element={<RequireAgent><AgentPropertyPage /></RequireAgent>} />
+        <Route path="/agent/properties/:id/edit" element={<RequireAgent><AgentPropertyPage /></RequireAgent>} />
+        <Route path="/agent/calendar" element={<RequireAgent><CalendarPage /></RequireAgent>} />
+        <Route path="/agent/inbox" element={<RequireAgent><AgentInboxPage /></RequireAgent>} />
+        <Route path="/my-viewings" element={<RequireAuth><CalendarPage /></RequireAuth>} />
+        <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+        <Route path="/market-insights" element={<MarketInsightsPage />} />
 
         {/* Platforma publică (Teodor) */}
         <Route path="/properties" element={<PropertiesPage />} />

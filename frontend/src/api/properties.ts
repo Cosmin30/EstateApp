@@ -3,13 +3,18 @@ import type { ApiList, Facets, Property, PropertyFilters } from '../types/proper
 import { toQuery } from '../utils/filters'
 
 export interface ListParams extends PropertyFilters {
+  west?: number
+  east?: number
+  south?: number
+  north?: number
   page?: number
   limit?: number
   featured?: boolean
 }
 
 export async function fetchProperties(params: ListParams, signal?: AbortSignal) {
-  const { data } = await api.get<ApiList<Property>>('/properties', { params: toQuery(params), signal })
+  const { west, east, south, north, ...filters } = params
+  const { data } = await api.get<ApiList<Property>>('/properties', { params: { ...toQuery(filters), west, east, south, north }, signal })
   return data
 }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Bookmark, GitCompareArrows, Heart } from 'lucide-react'
+import { Bookmark, GitCompareArrows, Heart, LayoutDashboard } from 'lucide-react'
 import { useCompare } from '../../context/CompareContext'
 import { useFavorites } from '../../context/FavoritesContext'
 import { useAuth } from '../../hooks/useAuth'
@@ -83,11 +83,12 @@ export function Navbar() {
           </Link>
           {user ? (
             <>
+              {user.role === 'agent' && <Link to="/agent/dashboard" className={iconLinkClass} aria-label="Panou agent" title="Panou agent"><LayoutDashboard className="h-5 w-5" /></Link>}
               <Link to="/saved-searches" className={iconLinkClass} aria-label="Căutări salvate" title="Căutări salvate">
                 <Bookmark className="h-5 w-5" aria-hidden="true" />
               </Link>
               <NotificationBell />
-              <div
+              <Link to="/profile"
                 className="flex items-center gap-2 rounded-full border border-line bg-background py-1 pl-1 pr-3"
                 title={user.email}
               >
@@ -97,7 +98,8 @@ export function Navbar() {
                 <span className="max-w-28 truncate text-sm font-medium text-heading">
                   {user.name.split(' ')[0]}
                 </span>
-              </div>
+              </Link>
+              <Link to="/my-viewings" className="text-sm font-medium text-primary hover:underline">Vizionări</Link>
               <button
                 type="button"
                 onClick={logout}
@@ -167,7 +169,7 @@ export function Navbar() {
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-line bg-white px-4 py-4 shadow-sm sm:px-6 lg:hidden"
+          className="motion-menu border-t border-line bg-white px-4 py-4 shadow-sm sm:px-6 lg:hidden"
         >
           <nav
             aria-label="Navigare mobilă"
@@ -195,6 +197,8 @@ export function Navbar() {
               { label: `Favorite (${favoriteIds.size})`, to: '/favorites' },
               { label: `Comparare (${compareItems.length})`, to: '/compare' },
               ...(user ? [{ label: 'Căutări salvate', to: '/saved-searches' }] : []),
+              ...(user ? [{ label: 'Profil', to: '/profile' }, { label: 'Vizionări', to: '/my-viewings' }] : []),
+              ...(user?.role === 'agent' ? [{ label: 'Panou agent', to: '/agent/dashboard' }] : []),
             ].map((item) => (
               <Link
                 key={item.to}

@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => {
           const Icon = ICONS[t.kind]
           return (
-            <div key={t.id} role="status" className="card pointer-events-auto flex items-center gap-2 px-4 py-3 text-sm shadow-lg">
+            <div key={t.id} role="status" className="card motion-dialog pointer-events-auto flex items-center gap-2 px-4 py-3 text-sm shadow-lg">
               <Icon className={`size-4 ${COLORS[t.kind]}`} aria-hidden />
               {t.message}
             </div>

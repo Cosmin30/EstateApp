@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getFacets, getProperties } from '@/lib/api'
 import { PropertyCard } from '@/components/PropertyCard'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 export default async function Home() {
   const [featured, facets] = await Promise.all([getProperties(new URLSearchParams({ featured: 'true', limit: '6' })), getFacets()])

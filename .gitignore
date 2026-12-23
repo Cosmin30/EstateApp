@@ -36,3 +36,7 @@ next-env.d.ts
 
 # Capturi generate de testul e2e
 e2e/screenshots
+
+# Fotografii încărcate local și arhive de predare
+backend/uploads/
+submission/
