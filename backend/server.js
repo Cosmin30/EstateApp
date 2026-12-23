@@ -2,6 +2,7 @@ import app from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { User } from './models/User.js';
+import { seedIfEmpty } from './seed/seed.js';
 
 async function startServer() {
   let mongoUri = env.mongoUri;
@@ -25,6 +26,12 @@ async function startServer() {
 
   await connectDB(mongoUri);
   await User.init();
+
+  if (memoryServer) {
+    // În modul fără bază de date persistentă, aplicația pornește cu anunțuri demo.
+    const summary = await seedIfEmpty();
+    if (summary) console.log('Date demo încărcate:', summary);
+  }
 
   const server = app.listen(env.port, () => {
     console.log(`EstateHub API rulează pe http://localhost:${env.port}`);

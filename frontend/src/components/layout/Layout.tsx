@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
+import { CompareBar } from '../property/CompareBar'
 
 export function Layout() {
   const location = useLocation()
@@ -31,6 +32,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </div>
   )
 }

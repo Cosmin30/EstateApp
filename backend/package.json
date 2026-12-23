@@ -4,7 +4,9 @@
   "scripts": {
     "test": "vitest run",
     "dev": "node --watch server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed": "node seed/seed.js",
+    "demo:price-drop": "node seed/demo-price-drop.js"
   },
   "type": "module",
   "dependencies": {
@@ -16,7 +18,8 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "mongodb-memory-server": "^12.0.0",

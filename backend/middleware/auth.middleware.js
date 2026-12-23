@@ -35,3 +35,15 @@ export function requireAuth(req, res, next) {
     return next(new AppError(401, 'Token invalid sau expirat.'));
   }
 }
+
+/**
+ * Atașează `req.auth` dacă cererea are un token valid, fără a o bloca altfel
+ * (ex. formularul de contact pentru agent, folosit și de vizitatori anonimi).
+ */
+export function optionalAuth(req, res, next) {
+  if (!req.headers.authorization?.startsWith('Bearer ')) return next();
+  return requireAuth(req, res, (error) => {
+    if (error) delete req.auth;
+    next();
+  });
+}

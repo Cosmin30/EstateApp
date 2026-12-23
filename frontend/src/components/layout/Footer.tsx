@@ -2,13 +2,17 @@ import { Link } from 'react-router-dom'
 import { Logo } from '../ui/Logo'
 
 const exploreLinks = [
-  { label: 'Proprietăți recomandate', to: '/#proprietati' },
-  { label: 'Cum funcționează', to: '/#cum-functioneaza' },
-  { label: 'Cumpărare', to: '/#proprietati' },
-  { label: 'Închiriere', to: '/#proprietati' },
+  { label: 'Toate proprietățile', to: '/properties' },
+  { label: 'Cumpărare', to: '/properties?transactionType=sale' },
+  { label: 'Închiriere', to: '/properties?transactionType=rent' },
+  { label: 'Compară proprietăți', to: '/compare' },
+  { label: 'Calculator credit ipotecar', to: '/mortgage-calculator' },
+  { label: 'Despre noi', to: '/about' },
 ]
 
 const accountLinks = [
+  { label: 'Favorite', to: '/favorites' },
+  { label: 'Căutări salvate', to: '/saved-searches' },
   { label: 'Autentificare', to: '/login' },
   { label: 'Creează cont', to: '/register' },
   { label: 'Devino agent imobiliar', to: '/register' },
@@ -99,7 +103,9 @@ export function Footer() {
                     strokeWidth="1.7"
                   />
                 </svg>
-                <span>Iași, România</span>
+                <Link to="/contact" className="transition hover:text-white">
+                  Iași, România · formular de contact
+                </Link>
               </li>
               <li className="flex items-start gap-2.5">
                 <svg

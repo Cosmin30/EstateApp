@@ -1,26 +1,16 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { PropertyCard } from '../components/properties/PropertyCard'
-import {
-  demoCities,
-  demoProperties,
-  propertyTypeLabels,
-} from '../data/demoProperties'
-import type {
-  DemoPropertyType,
-  TransactionType,
-} from '../data/demoProperties'
+import { Link, useNavigate } from 'react-router-dom'
+import { fetchFacets, fetchProperties } from '../api/properties'
+import { PropertyCard } from '../components/property/PropertyCard'
+import { CardSkeleton, ErrorState } from '../components/ui/States'
+import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../hooks/useAuth'
+import type { PropertyType, TransactionType } from '../types/property'
+import { filtersToSearchParams } from '../utils/filters'
+import { PROPERTY_TYPE_LABELS } from '../utils/format'
 
-interface AppliedFilters {
-  transaction: TransactionType
-  city: string
-  propertyType: '' | DemoPropertyType
-  maxPrice: number | null
-}
-
-const propertyTypes: DemoPropertyType[] = ['apartment', 'house', 'studio']
+const propertyTypes: PropertyType[] = ['apartment', 'house', 'studio']
 
 const steps = [
   {
@@ -106,12 +96,19 @@ const inputClass =
 
 export function HomePage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [transaction, setTransaction] = useState<TransactionType>('sale')
   const [city, setCity] = useState('')
   const [propertyType, setPropertyType] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
-  const [appliedFilters, setAppliedFilters] =
-    useState<AppliedFilters | null>(null)
+
+  // Date reale din API: orașele pentru filtru și proprietățile recomandate
+  const facets = useAsync((signal) => fetchFacets(signal), [])
+  const featured = useAsync(
+    (signal) => fetchProperties({ featured: true, limit: 6 }, signal),
+    [],
+  )
+  const cities = facets.data?.cities.map((item) => item.city) ?? []
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -119,52 +116,16 @@ export function HomePage() {
     const validBudget =
       maxPrice.trim() !== '' && Number.isFinite(budget) && budget > 0
         ? budget
-        : null
+        : undefined
 
-    setAppliedFilters({
-      transaction,
-      city,
-      propertyType: propertyType as '' | DemoPropertyType,
+    const params = filtersToSearchParams({
+      transactionType: transaction,
+      city: city || undefined,
+      propertyType: (propertyType || undefined) as PropertyType | undefined,
       maxPrice: validBudget,
     })
-
-    document.getElementById('proprietati')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
+    navigate(`/properties?${params}`)
   }
-
-  function resetFilters() {
-    setTransaction('sale')
-    setCity('')
-    setPropertyType('')
-    setMaxPrice('')
-    setAppliedFilters(null)
-  }
-
-  const filteredProperties = appliedFilters
-    ? demoProperties.filter((property) => {
-        if (property.transaction !== appliedFilters.transaction) {
-          return false
-        }
-        if (appliedFilters.city && property.city !== appliedFilters.city) {
-          return false
-        }
-        if (
-          appliedFilters.propertyType &&
-          property.propertyType !== appliedFilters.propertyType
-        ) {
-          return false
-        }
-        if (
-          appliedFilters.maxPrice !== null &&
-          property.price > appliedFilters.maxPrice
-        ) {
-          return false
-        }
-        return true
-      })
-    : demoProperties
 
   return (
     <>
@@ -249,7 +210,7 @@ export function HomePage() {
                       className={inputClass}
                     >
                       <option value="">Toate orașele</option>
-                      {demoCities.map((item) => (
+                      {cities.map((item) => (
                         <option key={item} value={item}>
                           {item}
                         </option>
@@ -273,7 +234,7 @@ export function HomePage() {
                       <option value="">Toate tipurile</option>
                       {propertyTypes.map((item) => (
                         <option key={item} value={item}>
-                          {propertyTypeLabels[item]}
+                          {PROPERTY_TYPE_LABELS[item]}
                         </option>
                       ))}
                     </select>
@@ -459,78 +420,30 @@ export function HomePage() {
               </p>
             </div>
 
-            {appliedFilters ? (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex w-fit items-center gap-2 rounded-control border border-line bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                  className="h-4 w-4"
-                >
-                  <path
-                    d="M5 5l14 14M19 5 5 19"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                Resetează filtrele
-              </button>
-            ) : (
-              <p className="text-sm font-medium text-muted">
-                {demoProperties.length} proprietăți disponibile
-              </p>
-            )}
+            <Link
+              to="/properties"
+              className="inline-flex w-fit items-center gap-2 rounded-control border border-line bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {facets.data?.ranges.total
+                ? `Vezi toate cele ${facets.data.ranges.total} proprietăți`
+                : 'Vezi toate proprietățile'}
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
 
-          {filteredProperties.length > 0 ? (
-            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {filteredProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
-              ))}
+          {featured.error ? (
+            <div className="mt-10">
+              <ErrorState message={featured.error} onRetry={featured.reload} />
             </div>
           ) : (
-            <div className="mt-10 rounded-card border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent text-primary">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                  className="h-6 w-6"
-                >
-                  <circle
-                    cx="11"
-                    cy="11"
-                    r="6.25"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                  />
-                  <path
-                    d="m15.5 15.5 4 4"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <h3 className="mt-4 text-lg font-semibold text-heading">
-                Nu am găsit proprietăți pentru filtrele alese
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                Încearcă un buget mai mare sau alege alt oraș ori tip de
-                proprietate.
-              </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-6 rounded-control bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                Vezi toate proprietățile
-              </button>
+            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {featured.loading
+                ? Array.from({ length: 6 }, (_, index) => (
+                    <CardSkeleton key={index} />
+                  ))
+                : featured.data?.data.map((property) => (
+                    <PropertyCard key={property._id} property={property} />
+                  ))}
             </div>
           )}
         </div>
