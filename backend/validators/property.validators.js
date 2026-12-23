@@ -40,6 +40,10 @@ export const propertyFiltersSchema = z.object(propertyFiltersShape).superRefine(
 export const listPropertiesQuery = z
   .object({
     ...propertyFiltersShape,
+    west: optionalNumber(z.coerce.number().min(-180).max(180)),
+    east: optionalNumber(z.coerce.number().min(-180).max(180)),
+    south: optionalNumber(z.coerce.number().min(-90).max(90)),
+    north: optionalNumber(z.coerce.number().min(-90).max(90)),
     featured: z.preprocess(
       (v) => (v === 'true' ? true : v === 'false' ? false : undefined),
       z.boolean().optional(),
@@ -47,7 +51,14 @@ export const listPropertiesQuery = z
     page: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).default(1)),
     limit: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(50).default(12)),
   })
-  .superRefine(checkRanges);
+  .superRefine(checkRanges)
+  .superRefine((q, ctx) => {
+    const values = [q.west, q.east, q.south, q.north];
+    if (values.every((v) => v === undefined)) return;
+    if (values.some((v) => v === undefined) || q.west >= q.east || q.south >= q.north) {
+      ctx.addIssue({ code: 'custom', message: 'Limitele hărții sunt invalide.' });
+    }
+  });
 
 export const compareQuery = z.object({
   ids: z

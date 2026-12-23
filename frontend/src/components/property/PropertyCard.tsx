@@ -12,7 +12,7 @@ export function PropertyCard({ property, highlighted = false, onHover }: { prope
 
   return (
     <article
-      className={`card group relative flex flex-col overflow-hidden transition-shadow hover:shadow-lg ${highlighted ? 'ring-2 ring-primary' : ''}`}
+      className={`card motion-card motion-reveal group relative flex flex-col overflow-hidden hover:shadow-lg ${highlighted ? 'ring-2 ring-primary' : ''}`}
       onMouseEnter={() => onHover?.(p._id)}
       onMouseLeave={() => onHover?.(null)}
     >

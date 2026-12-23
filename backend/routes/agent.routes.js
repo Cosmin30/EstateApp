@@ -1,0 +1,12 @@
+﻿import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import * as controller from '../controllers/agent-property.controller.js';
+import { receiveImages, saveImages } from '../services/image-upload.service.js';
+const router = Router();
+router.use(requireAuth);
+router.post('/images', (req, res, next) => { controller.agentId(req); next(); }, receiveImages, saveImages);
+router.get('/properties', controller.list);
+router.post('/properties', controller.create);
+router.get('/properties/:id', controller.get);
+router.patch('/properties/:id', controller.update);
+export default router;

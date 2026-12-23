@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { fetchFacets, fetchProperties } from '../api/properties'
 import { PropertyCard } from '../components/property/PropertyCard'
 import { CardSkeleton, ErrorState } from '../components/ui/States'
+import { AnimatedCounter } from '../components/ui/AnimatedCounter'
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../hooks/useAuth'
 import type { PropertyType, TransactionType } from '../types/property'
@@ -370,7 +371,7 @@ export function HomePage() {
                 Anunțuri active
               </dt>
               <dd className="mt-1.5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-                1.200+
+                <AnimatedCounter value={1200} suffix="+" />
               </dd>
             </div>
             <div>
@@ -378,7 +379,7 @@ export function HomePage() {
                 Orașe acoperite
               </dt>
               <dd className="mt-1.5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-                38
+                <AnimatedCounter value={38} />
               </dd>
             </div>
             <div>
@@ -386,7 +387,7 @@ export function HomePage() {
                 Agenți verificați
               </dt>
               <dd className="mt-1.5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-                150+
+                <AnimatedCounter value={150} suffix="+" />
               </dd>
             </div>
             <div>
@@ -394,7 +395,7 @@ export function HomePage() {
                 Clienți mulțumiți
               </dt>
               <dd className="mt-1.5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
-                4.800+
+                <AnimatedCounter value={4800} suffix="+" />
               </dd>
             </div>
           </dl>
@@ -471,7 +472,7 @@ export function HomePage() {
             {steps.map((step) => (
               <article
                 key={step.number}
-                className="relative rounded-card border border-line bg-background p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:bg-white hover:shadow-lg sm:p-7"
+                className="motion-card motion-reveal relative rounded-card border border-line bg-background p-6 hover:border-primary/20 hover:bg-white hover:shadow-lg sm:p-7"
               >
                 <div className="flex items-center justify-between gap-4">
                   <span className="flex h-12 w-12 items-center justify-center rounded-card bg-accent text-primary">

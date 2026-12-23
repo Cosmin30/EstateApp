@@ -27,7 +27,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="card w-full max-w-md p-6 shadow-xl"
+        className="card motion-dialog w-full max-w-md p-6 shadow-xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-4">

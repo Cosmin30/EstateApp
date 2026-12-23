@@ -7,6 +7,9 @@ import {
   savedSearchRoutes,
 } from './account.routes.js';
 import authRoutes from './auth.routes.js';
+import agentRoutes from './agent.routes.js';
+import { marketInsights } from '../controllers/market.controller.js';
+import profileViewingRoutes from './profile-viewing.routes.js';
 import propertyRoutes from './property.routes.js';
 
 const router = Router();
@@ -22,6 +25,9 @@ router.get('/health', (req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/agent', agentRoutes);
+router.get('/market-insights', marketInsights);
+router.use('/', profileViewingRoutes);
 
 // Platforma publică și contul de utilizator (Teodor)
 router.use('/properties', propertyRoutes);

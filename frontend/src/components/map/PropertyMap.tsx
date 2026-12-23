@@ -44,6 +44,11 @@ function FitBounds({ points }: { points: [number, number][] }) {
 }
 
 function BoundsWatcher({ onChange }: { onChange: (b: Bounds) => void }) {
+  const map = useMap()
+  useEffect(() => {
+    const b = map.getBounds()
+    onChange({ north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() })
+  }, [map, onChange])
   useMapEvents({
     moveend: (e) => {
       const b = e.target.getBounds()
@@ -60,9 +65,10 @@ type Props = {
   zoom?: number
   cluster?: boolean
   onBoundsChange?: (b: Bounds) => void
+  fitToProperties?: boolean
 }
 
-export default function PropertyMap({ properties, activeId, className = 'h-[480px]', zoom = 7, cluster = true, onBoundsChange }: Props) {
+export default function PropertyMap({ properties, activeId, className = 'h-[480px]', zoom = 7, cluster = true, onBoundsChange, fitToProperties = true }: Props) {
   const points = useMemo(
     () => properties.map((p) => [p.location.coordinates[1], p.location.coordinates[0]] as [number, number]),
     [properties],
@@ -85,7 +91,7 @@ export default function PropertyMap({ properties, activeId, className = 'h-[480p
       <MapContainer center={points[0] ?? ROMANIA_CENTER} zoom={zoom} scrollWheelZoom className="size-full">
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         {cluster ? <MarkerClusterGroup chunkedLoading>{markers}</MarkerClusterGroup> : markers}
-        <FitBounds points={points} />
+        {fitToProperties && <FitBounds points={points} />}
         {onBoundsChange && <BoundsWatcher onChange={onBoundsChange} />}
       </MapContainer>
     </div>

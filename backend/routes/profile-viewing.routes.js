@@ -1,0 +1,11 @@
+﻿import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import * as controller from '../controllers/profile-viewing.controller.js';
+const router = Router();
+router.use(['/profile', '/viewings'], requireAuth);
+router.get('/profile', controller.profile);
+router.patch('/profile', controller.updateProfile);
+router.get('/viewings', controller.listViewings);
+router.post('/viewings/:id', controller.requestViewing);
+router.patch('/viewings/:id', controller.updateViewing);
+export default router;

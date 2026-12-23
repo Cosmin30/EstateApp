@@ -29,6 +29,12 @@ export function buildPropertyFilter(q = {}) {
   if (q.city) filter['address.city'] = exactInsensitive(q.city);
   if (q.neighborhood) filter['address.neighborhood'] = exactInsensitive(q.neighborhood);
   if (q.featured !== undefined) filter.featured = q.featured;
+  if ([q.west, q.east, q.south, q.north].every(Number.isFinite)) {
+    const { west, east, south, north } = q;
+    filter.location = { $geoWithin: { $geometry: { type: 'Polygon', coordinates: [[
+      [west, south], [east, south], [east, north], [west, north], [west, south],
+    ]] } } };
+  }
 
   const numeric = {
     price: range(q.minPrice, q.maxPrice),

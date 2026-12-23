@@ -180,3 +180,7 @@ Paginile `/`, `/properties` și `/properties/:id` sunt randate pe server din API
 
 - **Teodor** – homepage, listă proprietăți, detalii, favorite, căutări salvate, comparație, calculator ipotecar, API-uri publice
 - **Cosmin** – autentificare și roluri, dashboard agent, administrare anunțuri, backend, hărți și geolocalizare
+
+## Modul agent și predare
+
+Documentația extinsă se găsește în [docs/COSMIN.md](docs/COSMIN.md), iar planul de susținere în [docs/PREZENTARE.md](docs/PREZENTARE.md).

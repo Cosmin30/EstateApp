@@ -73,7 +73,7 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="card absolute right-0 z-[1100] mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden shadow-xl">
+        <div className="card motion-menu absolute right-0 z-[1100] mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden shadow-xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-semibold">Notificări</p>
             {unread > 0 && (

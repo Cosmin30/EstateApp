@@ -11,7 +11,7 @@ export function Layout() {
     if (location.hash) {
       const target = document.getElementById(location.hash.slice(1))
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            target.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
         return
       }
     }
@@ -29,7 +29,7 @@ export function Layout() {
       </a>
       <Navbar />
       <main id="main-content" className="flex-1">
-        <Outlet />
+        <div key={location.pathname} className="motion-page"><Outlet /></div>
       </main>
       <Footer />
       <CompareBar />

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL, getProperties } from '@/lib/api'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 /** sitemap.xml generat din anunțurile publicate (paginat prin API). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
